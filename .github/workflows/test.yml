@@ -1,0 +1,52 @@
+name: Test Reproducible Build
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+jobs:
+  reproducible-test:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build 1
+        id: build1
+        uses: vanilla-os/build-gh-action@reproducible
+        with:
+          recipe: recipe.yml
+          image: ghcr.io/${{ github.repository_owner }}/repro-test
+
+      - name: Restore recipe for second build
+        run: git checkout -- recipe.yml
+
+      - name: Build 2
+        id: build2
+        uses: vanilla-os/build-gh-action@reproducible
+        with:
+          recipe: recipe.yml
+          image: ghcr.io/${{ github.repository_owner }}/repro-test
+
+      - name: Compare digests
+        run: |
+          D1="${{ steps.build1.outputs.digest }}"
+          D2="${{ steps.build2.outputs.digest }}"
+          echo "Build #1 digest: $D1"
+          echo "Build #2 digest: $D2"
+          if [ -z "$D1" ] || [ -z "$D2" ]; then
+            echo "::error::Digest output is empty — ensure event is not pull_request"
+            exit 1
+          fi
+          if [ "$D1" != "$D2" ]; then
+            echo "::error::Digests differ — build is NOT reproducible"
+            exit 1
+          fi
+          echo "✅ Digests match — build is reproducible"
