@@ -31,8 +31,8 @@ jobs:
 
       - name: Purge container storage
         run: |
-          podman system prune --all --force --volumes
-          buildah system prune --all --force
+          podman system prune --all --force --volumes --build
+          buildah prune --all --force
           echo "Remaining images:"
           podman images || true
           echo "Remaining containers:"
