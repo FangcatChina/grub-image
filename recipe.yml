@@ -13,7 +13,15 @@ stages:
     DEBIAN_FRONTEND: noninteractive # Set the image environment as non-interactive
   cleanup:
     - /tmp/*
-    - /var/tmp/*
+    - /var/cache/apt/pkgcache.bin
+    - /var/cache/debconf
+    - /var/cache/dictionaries-common
+    - /var/cache/fontconfig
+    - /var/cache/ldconfig
+    - /var/cache/man
+    - /var/lib/dbus/machine-id
+    - /var/log/*
+
 
   # Commands to run first before building the modules
   runs:
