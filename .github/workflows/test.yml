@@ -28,6 +28,15 @@ jobs:
       - name: Restore recipe for second build
         run: git checkout -- recipe.yml
 
+      - name: Purge container storage
+        run: |
+          podman system prune --all --force --volumes
+          buildah system prune --all --force
+          echo "Remaining images:"
+          podman images || true
+          echo "Remaining containers:"
+          podman ps -a || true
+
       - name: Build 2
         id: build2
         uses: vanilla-os/build-gh-action@reproducible
